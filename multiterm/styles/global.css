@@ -446,11 +446,11 @@ article img {
     @apply pl-2 my-4 marker:text-list;
   }
 
-  ul li {
-    list-style-type: '-';
+  ul > li {
+    list-style-type: disc;
   }
 
-  ol li {
+  ol > li {
     @apply list-decimal;
   }
 

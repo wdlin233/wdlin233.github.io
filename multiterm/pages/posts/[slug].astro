@@ -1,19 +1,15 @@
 ---
 import type { GetStaticPaths } from 'astro'
-import Layout from '~/layouts/Layout.astro'
+import Directory from '~/components/Directory.astro'
 import { SeriesGroup, TagsGroup, getSortedPosts } from '~/utils'
-import PostPreview from '~/components/PostPreview.astro'
-import DividerText from '~/components/DividerText.astro'
 import { render, type CollectionEntry } from 'astro:content'
 import TableOfContents from '~/components/TableOfContents.astro'
 import { Image } from 'astro:assets'
 import GiscusLoader from '~/components/GiscusLoader.astro'
 import siteConfig from '~/site.config'
-import Tags from '~/components/Tags.astro'
 import PostInfo from '~/components/PostInfo.astro'
 import ScrollUpButton from '~/components/ScrollUpButton.astro'
 import type { Collation } from '~/types'
-import ChevronsRight from '~/icons/chevrons-right.svg'
 import { getPostSequenceContext } from '~/utils'
 
 export const getStaticPaths = (async () => {
@@ -55,82 +51,152 @@ if (postData.tags && postData.tags.length > 0) {
 }
 ---
 
-<Layout
+<Directory
   title={postData.title}
   description={postData.description}
   author={postData.author}
   tags={postData.tags}
   lang={postData.lang}
 >
-  <article class="max-w-full py-7.5" lang={postData.lang} data-pagefind-body>
-    {
-      postData.coverImage && (
-        <Image
-          priority
-          layout="constrained"
-          src={postData.coverImage.src}
-          alt={postData.coverImage.alt}
-          class="w-full rounded-xl mb-5"
-        />
-      )
-    }
-    <div class="md:mx-2">
-      <h1 id={post.id} class="mb-4 text-[1.75rem] text-heading1 font-semibold">
-        {postData.title}
-      </h1>
-      <div class="my-2 border-l-2 border-accent/80 pl-4 py-2">
-        <PostInfo post={post} class="mb-1" />
+  <div slot="article" class="reading">
+    <article lang={postData.lang} data-pagefind-body>
+      {
+        postData.coverImage && (
+          <Image
+            priority
+            layout="constrained"
+            src={postData.coverImage.src}
+            alt={postData.coverImage.alt}
+            class="w-full rounded-xl mb-5"
+          />
+        )
+      }
+      <h1 id={post.id}>{postData.title}</h1>
+      <PostInfo post={post} class="metadata" />
+      {
+        tags && tags.length > 0 && (
+          <div class="flex flex-wrap gap-x-4 text-sm mt-1">
+            {tags.map((tag) => (
+              <a href={tag.url}>{tag.title}</a>
+            ))}
+          </div>
+        )
+      }
+      <div class="article-body mt-6">
         {
-          tags && (
-            <div class="mt-4">
-              <Tags tags={tags} />
-            </div>
+          postData.toc && headings.some((h) => h.depth === 2 || h.depth === 3) && (
+            <TableOfContents headings={headings} />
           )
         }
+        <div class="prose w-full min-w-0 shrink-0">
+          <PostContent />
+        </div>
       </div>
-    </div>
-    <!-- <hr class="border-accent/10 border-2 rounded-xl hidden lg:block" /> -->
-    <div class="flex flex-col xl:gap-1 2xl:gap-18 xl:flex-row xl:items-start">
-      {postData.toc && headings.length > 0 && <TableOfContents headings={headings} />}
-      <div class="mb-5 xl:min-w-full 2xl:min-w-full prose">
-        <PostContent />
-      </div>
-    </div>
-  </article>
-  {
-    nextPostInSeries && (
-      <a
-        href={`/posts/${nextPostInSeries.id}/`}
-        class="button justify-center -mt-8 mb-8 !whitespace-normal text-center flex gap-2 sm:gap-3 items-center"
-      >
-        <span>Next: {nextPostInSeries.data.title}</span>
-        <ChevronsRight class="size-5 hidden sm:block" />
-      </a>
-    )
+    </article>
+    {
+      nextPostInSeries && (
+        <a href={`/posts/${nextPostInSeries.id}/`}>
+          Next · {nextPostInSeries.data.title}
+        </a>
+      )
+    }
+    {
+      (showSeries || prev || next) && (
+        <section>
+          <h2>{showSeries && series ? series.title : 'More Posts'}</h2>
+          {(showSeries && series ? series.entries : [prev, next]).map(
+            (item) =>
+              item && (
+                <div>
+                  {item.id === post.id ? (
+                    item.data.title
+                  ) : (
+                    <a href={`/posts/${item.id}/`}>{item.data.title}</a>
+                  )}
+                </div>
+              ),
+          )}
+        </section>
+      )
+    }
+    {
+      siteConfig.giscus && (
+        <section>
+          <>
+            <h2>Comments</h2>
+            <GiscusLoader />
+          </>
+        </section>
+      )
+    }
+    <ScrollUpButton />
+  </div>
+</Directory>
+
+<style>
+  @media (min-width: 48rem) {
+    :global(.article-body:has(> .toc)) {
+      display: grid;
+      width: calc(96vw - var(--left-edge));
+      grid-template-columns: min(42rem, 58vw) min(22vw, 16rem);
+      justify-content: space-between;
+      align-items: start;
+    }
+    .prose {
+      grid-area: 1 / 1;
+    }
   }
-  {
-    showSeries && series ? (
-      <section>
-        <DividerText text={`${series.title} Series`} />
-        {series.entries.map((seriesPost) => (
-          <PostPreview post={seriesPost} />
-        ))}
-      </section>
-    ) : prev || next ? (
-      <section>
-        <DividerText text="More Posts" />
-        {prev && <PostPreview post={prev} />}
-        {next && <PostPreview post={next} />}
-      </section>
-    ) : null
+  .reading {
+    margin-top: 2.25rem;
+    --theme-link: var(--theme-accent);
   }
-  {
-    siteConfig.giscus && (
-      <section>
-        <DividerText text="Comments" />
-        <GiscusLoader />
-      </section>
-    )
+  .reading :global(.metadata > div > div) {
+    font-size: 0.84rem;
+    padding: 0;
+    flex-shrink: 1;
   }
-  <ScrollUpButton />
-</Layout>
+  .reading :global(.prose > *:not(.kanbun-kunten, img, figure)) {
+    margin-inline: 0;
+  }
+  .reading :global(.prose :is(h1, h2, h3, h4, h5, h6)) {
+    color: inherit;
+    font-size: 1.05rem;
+    line-height: 1.6;
+  }
+  .reading .prose > :global(:is(h1, h2, h3, h4, h5, h6):first-child) {
+    margin-top: 0;
+  }
+  .reading :global(.prose h2) {
+    font-size: 1.18rem;
+  }
+  .reading :global(.prose :is(h1, h2, h3, h4, h5, h6)::before) {
+    content: none;
+  }
+  .reading :global(.prose img) {
+    border: 0;
+    border-radius: 0;
+  }
+  .reading :global(.prose table) {
+    display: block;
+    overflow-x: auto;
+    border: 0;
+  }
+  a {
+    text-decoration: underline;
+    text-underline-offset: 0.23em;
+  }
+  a:hover {
+    color: var(--theme-accent);
+  }
+  section {
+    margin-top: 3rem;
+  }
+  section h2 {
+    font-size: 0.875rem;
+    color: var(--muted);
+    margin-bottom: 0.75rem;
+  }
+  section div + div {
+    margin-top: 0.5rem;
+  }
+</style>

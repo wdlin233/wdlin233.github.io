@@ -1,0 +1,252 @@
+---
+import type { CollectionEntry } from 'astro:content'
+import Layout from '~/layouts/Layout.astro'
+import Search from './Search.astro'
+import LightDarkAutoButton from './LightDarkAutoButton.astro'
+import config from '~/site.config'
+
+interface Props {
+  author?: string
+  tags?: string[]
+  posts?: CollectionEntry<'posts'>[]
+  description?: string
+  lang?: string
+  heading?: string
+  home?: boolean
+  title?: string
+}
+
+const { posts, home, title, description, lang, heading } = Astro.props
+const wallpapers = import.meta.glob<string>(
+  '/src/assets/wallpaper.{jpg,jpeg,png,webp,avif}',
+  {
+    eager: true,
+    query: '?url',
+    import: 'default',
+  },
+)
+const wallpaper = Object.values(wallpapers)[0]
+const year = (post: CollectionEntry<'posts'>) => post.data.published.getUTCFullYear()
+---
+
+<Layout
+  title={title}
+  description={description}
+  lang={lang}
+  author={Astro.props.author}
+  tags={Astro.props.tags}
+>
+  <main slot="directory" class="directory">
+    {home && <div class="banner">{wallpaper && <img src={wallpaper} alt="" />}</div>}
+    <header>
+      <nav aria-label="Menu">
+        {
+          config.navLinks.map((link) => (
+            <a
+              href={link.url}
+              aria-current={
+                (link.url === '/' ? home : Astro.url.pathname.startsWith(link.url))
+                  ? 'page'
+                  : undefined
+              }
+            >
+              {link.name}
+            </a>
+          ))
+        }
+      </nav>
+      <Search trailingSlashes={config.trailingSlashes} />
+      <LightDarkAutoButton />
+    </header>
+    {
+      Astro.slots.has('article') ? (
+        <slot name="article" />
+      ) : (
+        (home || !posts) && (
+          <div class="intro" data-pagefind-body>
+            {!home && <h1>{title}</h1>}
+            <slot />
+          </div>
+        )
+      )
+    }
+    {
+      posts && (
+        <section>
+          {home ? <h2>Notes</h2> : <h1>{heading ?? 'Archive'}</h1>}
+          <ul>
+            {posts.map((post, i) => (
+              <li>
+                <span>{(!i || year(posts[i - 1]) !== year(post)) && year(post)}</span>
+                <div lang={post.data.lang}>
+                  <a href={`/posts/${post.id}/`}>{post.data.title}</a>
+                  {!home && post.data.description && <p>{post.data.description}</p>}
+                </div>
+              </li>
+            ))}
+          </ul>
+          {!home && <slot />}
+        </section>
+      )
+    }
+    <footer>
+      <a href={config.socialLinks.github}>GitHub</a>
+      <a href={`mailto:${config.socialLinks.email}`}>Email</a>
+      <a href="/rss.xml">RSS</a>
+    </footer>
+  </main>
+</Layout>
+
+<style>
+  :global(html:has(.directory) body) {
+    --theme-background: #e6effb;
+    --theme-foreground: #213044;
+    --theme-accent: #185ca5;
+  }
+  :global(html[data-theme='github-dark']:has(.directory) body) {
+    --theme-background: #131e2c;
+    --theme-foreground: #d4e1f2;
+    --theme-accent: #87bdfa;
+  }
+  .directory {
+    --muted: color-mix(in srgb, currentColor 72%, transparent);
+    width: min(42rem, 84%);
+    --left-edge: max(8vw, (100vw - 76rem) / 2);
+    margin-left: var(--left-edge);
+    padding: clamp(2rem, 6vh, 5rem) 0 7rem;
+    font-size: 0.9375rem;
+    line-height: 1.85;
+  }
+  @media (min-width: 48rem) {
+    :global(.directory:has(.reading .toc)) {
+      width: min(42rem, 58vw);
+    }
+  }
+  .banner {
+    min-height: clamp(4rem, 11vh, 9rem);
+    margin-bottom: 2rem;
+  }
+  .banner:empty {
+    min-height: 0;
+    margin-bottom: 1rem;
+  }
+  img {
+    width: 100%;
+    height: auto;
+  }
+  header,
+  nav,
+  footer {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  nav {
+    flex-wrap: wrap;
+    row-gap: 0.3rem;
+  }
+  header,
+  footer {
+    font-size: 0.875rem;
+  }
+  header :global(#theme-change-button) {
+    margin: 0;
+  }
+  header :global(button > svg) {
+    width: 1.15rem;
+    height: 1.15rem;
+    color: inherit;
+  }
+  a,
+  .intro :global(a) {
+    text-decoration: underline;
+    text-underline-offset: 0.23em;
+    text-decoration-color: var(--muted);
+  }
+  nav a {
+    text-decoration: none;
+    color: var(--muted);
+  }
+  nav a[aria-current],
+  a:hover {
+    color: var(--theme-accent);
+    text-decoration: underline;
+  }
+  .intro,
+  header + section {
+    margin-top: 2.25rem;
+  }
+  .directory :global(h1) {
+    margin-bottom: 1.25rem;
+    line-height: 1.55;
+    font-weight: 600;
+    font-size: 1.12rem;
+  }
+  .intro :global(.heading-anchor) {
+    display: none;
+  }
+  .intro :global(p) {
+    margin-top: 0.9rem;
+  }
+  .intro :global(ul) {
+    margin-top: 1.25rem;
+  }
+  .intro :global(li + li) {
+    margin-top: 0.55rem;
+  }
+  .intro :global(li ul) {
+    margin: 0.15rem 0 0 1.25rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+  .intro :global(a:hover) {
+    color: var(--theme-accent);
+  }
+  section {
+    margin-top: 3rem;
+  }
+  h2,
+  li span,
+  li p {
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 3.8rem 1fr;
+    align-items: baseline;
+    margin-top: 0.55rem;
+  }
+  li:has(p) {
+    margin-bottom: 1.4rem;
+  }
+  li p {
+    margin-top: 0.25rem;
+  }
+  footer {
+    margin-top: 3rem;
+    position: relative;
+    padding-top: 1rem;
+  }
+  footer::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    width: 10rem;
+    border-top: 1px solid var(--muted);
+  }
+  @media (max-width: 36rem) {
+    .directory {
+      width: 90%;
+      margin-inline: auto;
+    }
+    header,
+    nav {
+      gap: 0.65rem;
+      font-size: 0.8rem;
+    }
+    li {
+      grid-template-columns: 3.1rem 1fr;
+    }
+  }
+</style>
