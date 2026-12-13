@@ -147,6 +147,10 @@ export interface ThemesConfig {
 }
 
 export type SocialLinks = {
+  [platform: string]: string | boolean | undefined
+  bangumi?: string
+  bilibili?: string
+  telegram?: string
   github?: string
   twitter?: string
   mastodon?: string

@@ -8,98 +8,76 @@ import IconBluesky from '~/icons/bluesky.svg'
 import IconEmail from '~/icons/email.svg'
 import IconRss from '~/icons/rss.svg'
 
+import Bangumi from '~/icons/bangumi.svg'
+import Bilibili from '~/icons/bilibili.svg'
+import Telegram from '~/icons/telegram.svg'
+
 interface Props {
   socialLinks: SocialLinks
 }
 
 const { socialLinks } = Astro.props
+
+const platforms = [
+  ['github', 'GitHub', IconGithub],
+  ['twitter', 'Twitter', IconTwitter],
+  ['mastodon', 'Mastodon', IconMastodon],
+  ['bluesky', 'Bluesky', IconBluesky],
+  ['linkedin', 'LinkedIn', IconLinkedin],
+  ['email', 'Email', IconEmail],
+  ['rss', 'RSS', IconRss],
+  ['bangumi', 'Bangumi', Bangumi],
+  ['bilibili', 'Bilibili', Bilibili],
+  ['telegram', 'Telegram', Telegram],
+] as const
 ---
 
-<div class="flex w-full max-w-md items-center justify-between">
+<div class="flex flex-wrap items-center gap-3">
   {
-    socialLinks.github && (
-      <a
-        href={socialLinks.github}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="social-link"
-      >
-        <span class="sr-only">GitHub</span>
-        <IconGithub class="size-7" />
-      </a>
-    )
-  }
-  {
-    socialLinks.mastodon && (
-      <a
-        href={socialLinks.mastodon}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="social-link"
-      >
-        <span class="sr-only">Mastodon</span>
-        <IconMastodon class="size-7" />
-      </a>
-    )
-  }
-  {
-    socialLinks.twitter && (
-      <a
-        href={socialLinks.twitter}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="social-link"
-      >
-        <span class="sr-only">Twitter</span>
-        <IconTwitter class="size-7" />
-      </a>
-    )
-  }
-  {
-    socialLinks.linkedin && (
-      <a
-        href={socialLinks.linkedin}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="social-link"
-      >
-        <span class="sr-only">LinkedIn</span>
-        <IconLinkedin class="size-7" />
-      </a>
-    )
-  }
-  {
-    socialLinks.bluesky && (
-      <a
-        href={socialLinks.bluesky}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="social-link"
-      >
-        <span class="sr-only">Bluesky</span>
-        <IconBluesky class="size-7" />
-      </a>
-    )
-  }
-  {
-    socialLinks.email && (
-      <a
-        href={`mailto:${socialLinks.email}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="social-link"
-      >
-        <span class="sr-only">Email</span>
-        <IconEmail class="size-7" />
-      </a>
-    )
-  }
-  {
-    socialLinks.rss && (
-      <a href="/rss.xml" class="social-link">
-        <span class="sr-only">RSS</span>
-        <IconRss class="size-7" />
-      </a>
-    )
+    Object.entries(socialLinks).map(([key, value]) => {
+      const href =
+        key === 'rss' && value === true
+          ? '/rss.xml'
+          : typeof value === 'string'
+            ? value.trim()
+            : ''
+      if (!href) return null
+      const [, label, Icon] = platforms.find(([name]) => name === key) ?? [key, key, null]
+      return (
+        <a
+          href={key === 'email' ? 'mailto:' + href : href}
+          aria-label={label}
+          class="relative inline-flex min-h-7 min-w-7 items-center justify-center hover:text-accent focus-visible:text-accent"
+        >
+          {Icon ? (
+            <>
+              <Icon class="size-[18px]" aria-hidden="true" />
+              <span aria-hidden="true">{label}</span>
+            </>
+          ) : (
+            label
+          )}
+        </a>
+      )
+    })
   }
 </div>
+
+<style>
+  span {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    white-space: nowrap;
+    line-height: 1.3;
+    font-size: 0.75rem;
+    background: var(--theme-background);
+    opacity: 0;
+    pointer-events: none;
+  }
+  a:is(:hover, :focus-visible) span {
+    opacity: 1;
+  }
+</style>

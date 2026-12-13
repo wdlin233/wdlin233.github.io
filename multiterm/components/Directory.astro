@@ -2,6 +2,7 @@
 import type { CollectionEntry } from 'astro:content'
 import Layout from '~/layouts/Layout.astro'
 import Search from './Search.astro'
+import SocialLinks from './SocialLinks.astro'
 import LightDarkAutoButton from './LightDarkAutoButton.astro'
 import config from '~/site.config'
 
@@ -90,9 +91,7 @@ const year = (post: CollectionEntry<'posts'>) => post.data.published.getUTCFullY
       )
     }
     <footer>
-      <a href={config.socialLinks.github}>GitHub</a>
-      <a href={`mailto:${config.socialLinks.email}`}>Email</a>
-      <a href="/rss.xml">RSS</a>
+      <SocialLinks socialLinks={config.socialLinks} />
     </footer>
   </main>
 </Layout>

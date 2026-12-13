@@ -50,6 +50,7 @@ const config: SiteConfig = {
   },
   socialLinks: {
     github: 'https://github.com/wdlin233',
+    bangumi: 'https://bangumi.tv/user/wdlin', 
     email: 'wdlin233@163.com',
     rss: true,
   },
