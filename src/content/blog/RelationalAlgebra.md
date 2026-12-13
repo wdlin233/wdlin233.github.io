@@ -12,8 +12,6 @@ tags:
 description: "The Relational Algebra learning notes for the database course."
 ---
 
-## Table of contents
-
 ## Introduction
 
 Relational algebra is a procedural query language that works on relations (tables) and produces relations as a result. It's a fundamental concept in database theory, providing a theoretical foundation for SQL and other database query languages. It consists of a set of operations that take one or two relations as input and produce a new relation.

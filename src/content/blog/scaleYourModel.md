@@ -12,8 +12,6 @@ tags:
 description: "Some notes for How to Scale Your Model book"
 ---
 
-## Table of contents
-
 本文是对 [How to Scale Your Model](https://jax-ml.github.io/scaling-book/) 的学习记录。
 
 ## Intro to Rooflines
